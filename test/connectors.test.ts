@@ -75,6 +75,35 @@ describe('board detection', () => {
   it('returns null for a non-ATS url', () => {
     expect(detectBoard('https://example.com/careers')).toBeNull();
   });
+
+  it.each([
+    ['https://ats.rippling.com/rippling/jobs', 'rippling', 'rippling'],
+    ['https://jobs.smartrecruiters.com/Visa', 'smartrecruiters', 'Visa'],
+    ['https://acme.recruitee.com/', 'recruitee', 'acme'],
+    ['https://acme.jobs.personio.com/', 'personio', 'acme'],
+  ])('resolves the remaining platforms: %s', (url, platform, slug) => {
+    expect(detectBoard(url)).toEqual({ platform, slug });
+  });
+
+  it('reads the Greenhouse embed "for" parameter', () => {
+    expect(detectBoard('https://boards.greenhouse.io/embed/job_board?for=acme'))
+      .toEqual({ platform: 'greenhouse', slug: 'acme' });
+  });
+
+  it('skips the Workday locale segment when present', () => {
+    expect(detectBoard('https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite'))
+      .toEqual({ platform: 'workday', slug: 'nvidia:wd5:NVIDIAExternalCareerSite' });
+  });
+
+  it('accepts a schemeless URL', () => {
+    expect(detectBoard('jobs.lever.co/matchgroup')).toEqual({ platform: 'lever', slug: 'matchgroup' });
+  });
+
+  it('returns null for a board root with no slug and for garbage', () => {
+    expect(detectBoard('https://boards.greenhouse.io/')).toBeNull();
+    expect(detectBoard('https://apply.workable.com/j/ABC123')).toBeNull();
+    expect(detectBoard('not a url at all ::')).toBeNull();
+  });
 });
 
 describe('rippling multi-location rows', () => {
