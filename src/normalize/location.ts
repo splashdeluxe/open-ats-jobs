@@ -39,7 +39,10 @@ export function parseLocationString(input: string): ParsedLocation {
   let remote = false;
 
   // Strip remote markers before tokenising, but remember we saw one.
-  for (const marker of REMOTE_MARKERS) {
+  // Longest marker first: "fully remote" must be stripped before the bare
+  // word "remote", or "Fully" survives and is read as a city name.
+  const markersByLength = [...REMOTE_MARKERS].sort((a, b) => b.length - a.length);
+  for (const marker of markersByLength) {
     const re = new RegExp(`\\b${marker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
     if (re.test(working)) {
       remote = true;

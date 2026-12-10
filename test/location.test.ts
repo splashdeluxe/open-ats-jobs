@@ -40,13 +40,18 @@ describe('parseLocationString: remote markers and noise', () => {
     expect(hit.loc.city).toBe('Berlin');
     expect(hit.loc.country).toBe('Germany');
   });
-  it('flags a pure remote marker as remote', () => {
-    // Quirk, pinned as characterization: the bare word "remote" is stripped
-    // before "fully remote" is tried, so "Fully" survives as an unresolved
-    // city token. The remote flag itself is correct.
+  it('flags a pure remote marker as remote and yields no city', () => {
+    // "fully remote" is stripped as one marker (longest first), so no
+    // leftover token remains to be misread as a city.
     const hit = parseLocationString('Fully Remote');
     expect(hit.remote).toBe(true);
-    expect(hit.loc.city).toBe('Fully');
+    expect(hit.loc).toEqual({ city: null, admin: null, country: null });
+    expect(hit.lat).toBeNull();
+  });
+  it('strips "remote-first" as one marker, not as bare "remote"', () => {
+    const hit = parseLocationString('Remote-first - Berlin, Germany');
+    expect(hit.remote).toBe(true);
+    expect(hit.loc.city).toBe('Berlin');
   });
   it('drops noise tokens like "Multiple locations"', () => {
     const hit = parseLocationString('Multiple locations');
