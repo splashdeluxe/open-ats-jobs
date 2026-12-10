@@ -98,11 +98,16 @@ export function parseLocationString(input: string): ParsedLocation {
 
   if (coords) {
     const c: CityRecord = coords;
+    // A resolved admin that disagrees with the city record means the string
+    // names a different place with the same name ("Berlin, Maryland" is not
+    // Berlin, Germany): do not backfill the country from the record, and do
+    // not trust its coordinates.
+    const adminMismatch = admin !== null && normalizeToken(admin) !== normalizeToken(c.admin);
     if (!admin) admin = c.admin;
-    if (!country) country = c.country;
+    if (!country && !adminMismatch) country = c.country;
     // Only trust bundled coordinates when the country agrees, so "Berlin, Maryland"
     // does not silently get plotted in Germany.
-    const countryMatches = country === c.country;
+    const countryMatches = !adminMismatch && country === c.country;
     return {
       loc: { city, admin, country },
       lat: countryMatches ? c.lat : null,

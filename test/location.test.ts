@@ -20,16 +20,23 @@ describe('parseLocationString: order does not matter', () => {
     expect(hit.lat).not.toBeNull();
     expect(hit.lng).not.toBeNull();
   });
-  it('characterizes "Berlin, Maryland": admin resolves, country backfills from the city', () => {
-    // Current behaviour, flagged as a quirk: the state name resolves, but the
-    // country slot is empty at that point, so it is backfilled from the Berlin
-    // city record and the German coordinates are trusted. A US Berlin should
-    // ideally get no coordinates; this test pins the behaviour until it is fixed.
+  it('"Berlin, Maryland" is not plotted in Germany', () => {
+    // The state name resolves, and because it disagrees with the Berlin city
+    // record's admin, the country is not backfilled from that record and its
+    // German coordinates are not trusted: this Berlin is the Maryland one.
     const hit = parseLocationString('Berlin, Maryland');
     expect(hit.loc.city).toBe('Berlin');
     expect(hit.loc.admin).toBe('Maryland');
-    expect(hit.loc.country).toBe('Germany');
-    expect(hit.lat).toBe(52.52);
+    expect(hit.loc.country).toBeNull();
+    expect(hit.lat).toBeNull();
+    expect(hit.lng).toBeNull();
+  });
+  it('"Paris, Texas" likewise gets no French coordinates', () => {
+    const hit = parseLocationString('Paris, Texas');
+    expect(hit.loc.city).toBe('Paris');
+    expect(hit.loc.admin).toBe('Texas');
+    expect(hit.loc.country).toBeNull();
+    expect(hit.lat).toBeNull();
   });
 });
 
