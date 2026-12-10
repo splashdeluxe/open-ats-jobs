@@ -167,7 +167,7 @@ Only public, unauthenticated endpoints are used. No auth bypass, no CAPTCHA hand
 
 ```bash
 npm run typecheck
-npm test          # 144 tests, fixture-driven, no network
+npm test          # 222 tests, fixture-driven, no network
 ```
 
 Tests run against real payloads captured from each platform and committed to `fixtures/`. They cover connector parsing, the normalisation layer, money parsing across US and European number formats, location resolution, Workday's relative dates ("Posted 3 Days Ago"), and extraction-coverage floors so a regression in derivation fails the build.
